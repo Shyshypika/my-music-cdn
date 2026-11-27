@@ -34,7 +34,8 @@ Include the script in your HTML via **jsDelivr** (note: browsers require a user 
 MyMusicCDN.onClockTick = (status) => {
   console.log(`Clock: ${status.formatted} | ${status.period} (${status.vibe})`);
 };
-💻 Full ExampleHTML<!DOCTYPE html>
+
+## 💻 Full ExampleHTML<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
