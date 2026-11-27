@@ -1,87 +1,91 @@
 /**
  * ProceduralMusicCDN (Main.js)
- * 60 Distinct Composed Tracks | 5 Genres | 60+ Seconds Each | Next & Prev Support
+ * 300 Unique Tracks (60 per Genre x 5 Genres) | 60+ Seconds Each | 24-Hour Dynamic Radio Clock
  */
 (function (global) {
   const GENRES = {
     Lofi: {
-      bpmRange: [68, 92],
+      mood: 'light',
+      bpmRange: [65, 90],
       scales: [
-        [0, 3, 5, 7, 10],       // Minor Pentatonic
+        [0, 2, 4, 7, 9],        // Major Pentatonic (warm/light)
         [0, 2, 3, 5, 7, 9, 10], // Dorian
-        [0, 2, 4, 7, 9]         // Major Pentatonic
-      ],
-      leadWaves: ['sine', 'triangle'],
-      bassWave: 'triangle',
-      padWave: 'sine',
-      duration: 64
-    },
-    Synthwave: {
-      bpmRange: [104, 132],
-      scales: [
-        [0, 2, 3, 5, 7, 8, 10], // Natural Minor
-        [0, 2, 4, 5, 7, 9, 11], // Major
         [0, 3, 5, 7, 10]        // Minor Pentatonic
       ],
-      leadWaves: ['sawtooth', 'square'],
-      bassWave: 'sawtooth',
-      padWave: 'sawtooth',
-      duration: 66
-    },
-    Ambient: {
-      bpmRange: [52, 76],
-      scales: [
-        [0, 2, 4, 7, 9],        // Major Pentatonic
-        [0, 2, 4, 6, 7, 9, 11], // Lydian (dreamy)
-        [0, 2, 3, 7, 8]         // Hirajoshi
-      ],
-      leadWaves: ['sine', 'triangle'],
-      bassWave: 'sine',
-      padWave: 'triangle',
-      duration: 74
+      instruments: ['epiano', 'bell', 'warmpad'],
+      duration: 65
     },
     Chiptune: {
-      bpmRange: [125, 162],
+      mood: 'light',
+      bpmRange: [122, 165],
       scales: [
-        [0, 2, 4, 5, 7, 9, 11], // Major
-        [0, 2, 3, 5, 7, 8, 10], // Minor
-        [0, 2, 4, 7, 9]         // Pentatonic
+        [0, 2, 4, 5, 7, 9, 11], // Bright Major
+        [0, 2, 4, 7, 9],        // Pentatonic
+        [0, 2, 4, 6, 7, 9, 11]  // Lydian
       ],
-      leadWaves: ['square', 'triangle'],
-      bassWave: 'triangle',
-      padWave: 'square',
+      instruments: ['chip', 'bell', 'pluck'],
       duration: 62
     },
-    Cyberpunk: {
-      bpmRange: [115, 145],
+    Synthwave: {
+      mood: 'heavy',
+      bpmRange: [108, 136],
       scales: [
-        [0, 1, 3, 5, 7, 8, 10], // Phrygian (dark)
+        [0, 2, 3, 5, 7, 8, 10], // Natural Minor
+        [0, 3, 5, 7, 10],       // Minor Pentatonic
+        [0, 2, 3, 5, 7, 8, 11]  // Harmonic Minor
+      ],
+      instruments: ['sawlead', 'pluck', 'epiano'],
+      duration: 68
+    },
+    Cyberpunk: {
+      mood: 'heavy',
+      bpmRange: [120, 150],
+      scales: [
+        [0, 1, 3, 5, 7, 8, 10], // Phrygian (dark & heavy)
         [0, 1, 4, 5, 7, 8, 11], // Phrygian Dominant
         [0, 3, 5, 6, 7, 10]     // Blues Scale
       ],
-      leadWaves: ['sawtooth', 'square'],
-      bassWave: 'sawtooth',
-      padWave: 'square',
-      duration: 68
+      instruments: ['sawlead', 'chip', 'pluck'],
+      duration: 70
+    },
+    Ambient: {
+      mood: 'calm',
+      bpmRange: [50, 72],
+      scales: [
+        [0, 2, 4, 6, 7, 9, 11], // Lydian (floating/calm)
+        [0, 2, 4, 7, 9],        // Major Pentatonic
+        [0, 2, 3, 7, 8]         // Hirajoshi
+      ],
+      instruments: ['warmpad', 'bell', 'epiano'],
+      duration: 75
     }
   };
 
-  // Distinct drum grooves (16-step patterns)
-  const DRUM_GROOVES = [
-    { kick: [0, 4, 8, 12], snare: [4, 12], hat: [2, 6, 10, 14] },             // Classic 4/4
-    { kick: [0, 6, 10], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14] },   // Syncopated Break
-    { kick: [0, 3, 8, 11], snare: [4, 12], hat: [2, 3, 6, 10, 11, 14] },      // Driving Pulse
-    { kick: [0, 7, 10], snare: [8], hat: [0, 2, 4, 6, 8, 10, 12, 13, 14, 15] }// Half-Time Groove
+  // 8 Completely Different Drum Grooves
+  const GROOVES = [
+    { name: 'FourOnFloor', kick: [0, 4, 8, 12], snare: [4, 12], hat: [2, 6, 10, 14] },
+    { name: 'HalfTime',    kick: [0, 10], snare: [8], hat: [0, 2, 4, 6, 8, 10, 12, 14] },
+    { name: 'Breakbeat',   kick: [0, 6, 10], snare: [4, 12, 15], hat: [0, 2, 4, 6, 8, 10, 12, 14] },
+    { name: 'Waltz34',     kick: [0, 6, 12], snare: [3, 9, 15], hat: [0, 3, 6, 9, 12, 15] },
+    { name: 'HeavyIndustrial', kick: [0, 2, 4, 8, 10, 12], snare: [4, 12], hat: [1, 3, 5, 7, 9, 11, 13, 15] },
+    { name: 'Syncopated',  kick: [0, 3, 7, 10], snare: [4, 12], hat: [2, 5, 8, 11, 14] },
+    { name: 'MinimalPulse',kick: [0, 8], snare: [12], hat: [4, 12] },
+    { name: 'Drumless',    kick: [], snare: [], hat: [] }
   ];
 
-  // 5 Adjectives x 12 Nouns = 60 guaranteed unique song titles
-  const ADJECTIVES = ['Neon', 'Midnight', 'Velvet', 'Solar', 'Crystal'];
+  // 15 Adjectives x 20 Nouns = 300 Unique Song Titles
+  const ADJECTIVES = [
+    'Neon', 'Midnight', 'Velvet', 'Solar', 'Crystal',
+    'Golden', 'Silent', 'Electric', 'Crimson', 'Silver',
+    'Azure', 'Misty', 'Hyper', 'Lunar', 'Cosmic'
+  ];
   const NOUNS = [
-    'Horizon', 'Pulse', 'Rain', 'Mirage', 'Circuit', 'Breeze',
-    'Shadow', 'Memory', 'Signal', 'Oasis', 'Dream', 'Vortex'
+    'Horizon', 'Pulse', 'Rain', 'Mirage', 'Circuit',
+    'Breeze', 'Shadow', 'Memory', 'Signal', 'Oasis',
+    'Dream', 'Vortex', 'Echo', 'Drift', 'Wave',
+    'Dawn', 'Dusk', 'Starlight', 'Current', 'Voyage'
   ];
 
-  // Deterministic PRNG helper
   function seededRandom(seed) {
     let s = seed % 2147483647;
     if (s <= 0) s += 2147483646;
@@ -91,70 +95,71 @@
     };
   }
 
-  // Build 60 completely distinct songs with their own tempo, hook, chords, and groove
+  // Generate 300 Distinct Tracks (60 per Genre)
   const TRACKS = [];
   let idCounter = 1;
 
   Object.keys(GENRES).forEach((genreName, gIdx) => {
     const cfg = GENRES[genreName];
-    for (let i = 0; i < 12; i++) {
-      const seed = (idCounter * 7919) + (gIdx * 104729) + (i * 15485863);
+    for (let i = 0; i < 60; i++) {
+      const seed = (idCounter * 1299709) + (gIdx * 3571) + (i * 1013);
       const rng = seededRandom(seed);
 
-      // 1. Unique BPM per track
+      const titleIndex = (gIdx * 60) + i;
+      const adj = ADJECTIVES[titleIndex % ADJECTIVES.length];
+      const noun = NOUNS[Math.floor(titleIndex / ADJECTIVES.length) % NOUNS.length];
+
       const bpm = Math.floor(cfg.bpmRange[0] + rng() * (cfg.bpmRange[1] - cfg.bpmRange[0]));
-
-      // 2. Unique Scale & Root Key
       const scale = cfg.scales[Math.floor(rng() * cfg.scales.length)];
-      const rootMidi = 45 + Math.floor(rng() * 14); // A2 to B3
+      const rootMidi = 43 + Math.floor(rng() * 17); // Wide key range (G2 to B3)
+      const instrument = cfg.instruments[i % cfg.instruments.length];
 
-      // 3. Unique 4-Chord Progression
-      const chordProgression = [
+      // Pick appropriate groove (Ambient stays calm/drumless or minimal)
+      let groove;
+      if (genreName === 'Ambient') {
+        groove = i % 3 === 0 ? GROOVES[6] : GROOVES[7];
+      } else if (cfg.mood === 'heavy') {
+        groove = GROOVES[[0, 2, 4, 5][i % 4]];
+      } else {
+        groove = GROOVES[[0, 1, 2, 3, 5][i % 5]];
+      }
+
+      // Unique 4-chord progression
+      const chords = [
         0,
+        1 + Math.floor(rng() * (scale.length - 1)),
         Math.floor(rng() * scale.length),
-        Math.floor(rng() * scale.length),
-        Math.floor(rng() * scale.length)
+        1 + Math.floor(rng() * (scale.length - 1))
       ];
 
-      // 4. Unique 16-step Catchy Melody Hook (A-Section & B-Section)
+      // Distinct 16-step A-section and B-section melodies
       const hookA = [];
       const hookB = [];
-      for (let step = 0; step < 16; step++) {
-        const playChance = step % 2 === 0 ? 0.65 : 0.35;
-        hookA.push(rng() < playChance ? Math.floor(rng() * scale.length) : null);
-        hookB.push(rng() < playChance ? Math.floor(rng() * scale.length) : null);
-      }
-      // Always anchor step 0 so the hook feels intentional
-      hookA[0] = 0;
-      hookB[0] = scale.length > 2 ? 2 : 0;
+      const rhythmDensity = 0.25 + (rng() * 0.45); // Some tracks sparse, some busy
 
-      // 5. Unique Groove, Waveforms, Arpeggio Style & Filter
-      const groove = DRUM_GROOVES[(i + gIdx) % DRUM_GROOVES.length];
-      const leadWave = cfg.leadWaves[Math.floor(rng() * cfg.leadWaves.length)];
-      const hasArp = rng() > 0.45;
-      const staccato = rng() > 0.5;
-      const filterCutoff = genreName === 'Lofi'
-        ? 750 + Math.floor(rng() * 600)
-        : 1600 + Math.floor(rng() * 2400);
+      for (let s = 0; s < 16; s++) {
+        hookA.push(rng() < rhythmDensity ? Math.floor(rng() * scale.length) : null);
+        hookB.push(rng() < rhythmDensity ? Math.floor(rng() * scale.length) : null);
+      }
+      hookA[0] = 0;
+      hookB[0] = Math.min(2, scale.length - 1);
 
       TRACKS.push({
         id: idCounter,
-        title: `${ADJECTIVES[gIdx]} ${NOUNS[i]}`,
+        title: `${adj} ${noun}`,
         genre: genreName,
+        mood: cfg.mood, // 'light', 'heavy', or 'calm'
         bpm,
-        duration: cfg.duration + Math.floor(rng() * 25), // 62s to 98s
+        duration: cfg.duration + Math.floor(rng() * 25), // 62s to 99s
         rootMidi,
         scale,
-        chordProgression,
+        instrument,
+        groove,
+        chords,
         hookA,
         hookB,
-        groove,
-        leadWave,
-        bassWave: cfg.bassWave,
-        padWave: cfg.padWave,
-        hasArp,
-        staccato,
-        filterCutoff
+        bassPattern: i % 3, // 0: sustained, 1: octave bounce, 2: rolling 8ths
+        arpEnabled: rng() > 0.5
       });
 
       idCounter++;
@@ -172,8 +177,16 @@
       this.volume = 0.4;
       this.masterGain = null;
       this.noiseBuffer = null;
+
+      // Radio Clock State (Starts at 08:00 AM by default)
+      // 1 in-game minute = 3.5 real seconds (210 real seconds = 1 in-game hour)
+      this.radioMode = false;
+      this.clockMinutes = 8 * 60; // 08:00 AM
+      this.secondsPerGameMinute = 3.5;
+      this.clockTimer = null;
+
       this.onTrackChange = null;
-      this.onEnded = null;
+      this.onClockTick = null;
     }
 
     _initAudio() {
@@ -184,86 +197,137 @@
         this.masterGain.gain.value = this.volume;
         this.masterGain.connect(this.ctx.destination);
 
-        // Create real white noise buffer for crisp snares and hi-hats
         const bufferSize = this.ctx.sampleRate * 0.5;
         this.noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
         const data = this.noiseBuffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = Math.random() * 2 - 1;
-        }
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
       }
-      if (this.ctx.state === 'suspended') {
-        this.ctx.resume();
-      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
     }
 
     _midiToFreq(midi) {
       return 440 * Math.pow(2, (midi - 69) / 12);
     }
 
-    _playTone(freq, type, startTime, duration, vol, filterFreq = 2000) {
-      const osc = this.ctx.createOscillator();
+    // Distinct Instrument Synthesizer
+    _playInstrument(instrument, freq, startTime, duration, vol) {
+      const osc1 = this.ctx.createOscillator();
+      const osc2 = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       const filter = this.ctx.createBiquadFilter();
 
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, startTime);
+      if (instrument === 'epiano') {
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, startTime);
+        osc2.frequency.setValueAtTime(freq * 2, startTime); // Harmonic overtone
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1400, startTime);
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(vol, startTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration * 1.4);
+      } else if (instrument === 'bell') {
+        osc1.type = 'sine';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, startTime);
+        osc2.frequency.setValueAtTime(freq * 2.41, startTime); // Metallic bell ratio
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(3500, startTime);
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(vol * 0.9, startTime + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration * 1.6);
+      } else if (instrument === 'sawlead') {
+        osc1.type = 'sawtooth';
+        osc2.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(freq, startTime);
+        osc2.frequency.setValueAtTime(freq * 1.006, startTime); // Detuned fat synth
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2600, startTime);
+        filter.frequency.exponentialRampToValueAtTime(700, startTime + duration);
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(vol * 0.75, startTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+      } else if (instrument === 'chip') {
+        osc1.type = 'square';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, startTime);
+        osc2.frequency.setValueAtTime(freq * 0.5, startTime);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(4000, startTime);
+        gain.gain.setValueAtTime(vol * 0.65, startTime);
+        gain.gain.setValueAtTime(0.001, startTime + duration * 0.85);
+      } else if (instrument === 'pluck') {
+        osc1.type = 'sawtooth';
+        osc2.type = 'square';
+        osc1.frequency.setValueAtTime(freq, startTime);
+        osc2.frequency.setValueAtTime(freq, startTime);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(3200, startTime);
+        filter.frequency.exponentialRampToValueAtTime(300, startTime + 0.18);
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(vol * 0.85, startTime + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.25);
+      } else {
+        // warmpad
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, startTime);
+        osc2.frequency.setValueAtTime(freq * 0.998, startTime);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, startTime);
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.linearRampToValueAtTime(vol * 0.8, startTime + 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration * 1.8);
+      }
 
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(filterFreq, startTime);
-
-      gain.gain.setValueAtTime(0.001, startTime);
-      gain.gain.exponentialRampToValueAtTime(vol, startTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-
-      osc.connect(filter);
+      osc1.connect(filter);
+      osc2.connect(filter);
       filter.connect(gain);
       gain.connect(this.masterGain);
 
-      osc.start(startTime);
-      osc.stop(startTime + duration + 0.05);
+      const stopTime = startTime + Math.max(duration * 1.8, 0.3);
+      osc1.start(startTime);
+      osc2.start(startTime);
+      osc1.stop(stopTime);
+      osc2.stop(stopTime);
     }
 
-    _playNoise(startTime, duration, filterFreq, filterType, vol) {
+    _playNoise(startTime, duration, filterFreq, vol) {
       const src = this.ctx.createBufferSource();
       src.buffer = this.noiseBuffer;
-
       const filter = this.ctx.createBiquadFilter();
-      filter.type = filterType;
+      filter.type = 'highpass';
       filter.frequency.setValueAtTime(filterFreq, startTime);
-
       const gain = this.ctx.createGain();
       gain.gain.setValueAtTime(vol, startTime);
       gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-
       src.connect(filter);
       filter.connect(gain);
       gain.connect(this.masterGain);
-
       src.start(startTime);
       src.stop(startTime + duration + 0.02);
     }
 
-    _playDrum(type, time, genre) {
+    _playDrum(type, time, isHeavy) {
       if (type === 'kick') {
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-        const punch = genre === 'Cyberpunk' || genre === 'Synthwave' ? 165 : 130;
-        osc.frequency.setValueAtTime(punch, time);
-        osc.frequency.exponentialRampToValueAtTime(38, time + 0.16);
-        gain.gain.setValueAtTime(0.55, time);
+        osc.frequency.setValueAtTime(isHeavy ? 175 : 125, time);
+        osc.frequency.exponentialRampToValueAtTime(36, time + 0.16);
+        gain.gain.setValueAtTime(isHeavy ? 0.65 : 0.45, time);
         gain.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
         osc.connect(gain);
         gain.connect(this.masterGain);
         osc.start(time);
         osc.stop(time + 0.24);
       } else if (type === 'snare') {
-        this._playNoise(time, 0.16, 1200, 'highpass', 0.22);
+        this._playNoise(time, 0.16, 1100, isHeavy ? 0.28 : 0.18);
       } else if (type === 'hat') {
-        this._playNoise(time, 0.05, 6500, 'highpass', 0.09);
+        this._playNoise(time, 0.045, 6500, 0.08);
       }
     }
 
+    // --- LIBRARY METHODS ---
     getTracks(genre = null) {
       if (!genre) return TRACKS;
       return TRACKS.filter(t => t.genre.toLowerCase() === genre.toLowerCase());
@@ -293,89 +357,146 @@
       if (this.masterGain) this.masterGain.gain.value = this.volume;
     }
 
-    play(trackId = null) {
+    // --- 24-HOUR RADIO CLOCK SYSTEM ---
+    getClockStatus() {
+      const hours = Math.floor(this.clockMinutes / 60) % 24;
+      const mins = Math.floor(this.clockMinutes % 60);
+      const formatted = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+
+      let period = 'Night';
+      let vibe = 'calm';
+      if (hours >= 6 && hours < 12) {
+        period = 'Morning';
+        vibe = 'light';
+      } else if (hours >= 12 && hours < 19) {
+        period = 'Afternoon';
+        vibe = 'heavy';
+      }
+
+      return { hours, mins, formatted, period, vibe };
+    }
+
+    setClockTime(hour, minute = 0) {
+      this.clockMinutes = ((hour % 24) * 60) + (minute % 60);
+      const status = this.getClockStatus();
+      if (typeof this.onClockTick === 'function') this.onClockTick(status);
+
+      // If radio is playing and the vibe changed (e.g. Morning -> Afternoon), switch track immediately
+      if (this.radioMode && this.isPlaying && this.currentTrack.mood !== status.vibe) {
+        this.playRadioTrack();
+      }
+      return status;
+    }
+
+    startRadio() {
+      this.radioMode = true;
+      this._startClockLoop();
+      return this.playRadioTrack();
+    }
+
+    stopRadio() {
+      this.radioMode = false;
+      if (this.clockTimer) clearInterval(this.clockTimer);
+      this.clockTimer = null;
       this.stop();
+    }
+
+    _startClockLoop() {
+      if (this.clockTimer) clearInterval(this.clockTimer);
+      // Advances 1 in-game minute every 3.5 real seconds
+      this.clockTimer = setInterval(() => {
+        const prevVibe = this.getClockStatus().vibe;
+        this.clockMinutes = (this.clockMinutes + 1) % (24 * 60);
+        const status = this.getClockStatus();
+
+        if (typeof this.onClockTick === 'function') this.onClockTick(status);
+
+        // Automatically transition to a new vibe when Morning/Afternoon/Night changes
+        if (this.radioMode && this.isPlaying && prevVibe !== status.vibe) {
+          this.playRadioTrack();
+        }
+      }, this.secondsPerGameMinute * 1000);
+    }
+
+    playRadioTrack() {
+      const { vibe } = this.getClockStatus();
+      const matchingTracks = TRACKS.filter(t => t.mood === vibe && t.id !== this.currentTrack.id);
+      const chosen = matchingTracks[Math.floor(Math.random() * matchingTracks.length)] || TRACKS[0];
+      return this.play(chosen.id, true);
+    }
+
+    // --- PLAYBACK ENGINE ---
+    play(trackId = null, keepRadioMode = false) {
+      if (!keepRadioMode) this.radioMode = false;
+      this.stop();
+
       const track = trackId
         ? (TRACKS.find(t => t.id === trackId) || TRACKS[0])
         : (this.currentTrack || TRACKS[0]);
 
       this._initAudio();
-
       this.currentTrack = track;
       this.isPlaying = true;
       this.step = 0;
       this.startTime = this.ctx.currentTime;
 
-      if (typeof this.onTrackChange === 'function') {
-        this.onTrackChange(track);
-      }
+      if (typeof this.onTrackChange === 'function') this.onTrackChange(track);
 
       const sixteenthTime = (60 / track.bpm) / 4;
+      const isHeavy = track.mood === 'heavy';
 
       const scheduleStep = () => {
         if (!this.isPlaying) return;
 
         const elapsed = this.ctx.currentTime - this.startTime;
         if (elapsed >= track.duration) {
-          this.stop();
-          if (typeof this.onEnded === 'function') this.onEnded(track);
+          if (this.radioMode) {
+            this.playRadioTrack(); // Radio automatically queues next time-appropriate song
+          } else {
+            this.stop();
+          }
           return;
         }
 
         const now = this.ctx.currentTime;
         const barStep = this.step % 16;
         const barNumber = Math.floor(this.step / 16);
-        const section = Math.floor(barNumber / 4) % 2; // Alternates Verse (A) & Chorus (B) every 4 bars
-        const chordDegree = track.chordProgression[barNumber % 4];
+        const section = Math.floor(barNumber / 4) % 2;
+        const chordDegree = track.chords[barNumber % 4];
         const chordInterval = track.scale[chordDegree % track.scale.length];
 
-        // 1. Drums (Song-specific groove, drops out in bar 0 intro for dynamic build)
-        if (track.genre !== 'Ambient' && barNumber > 0) {
-          if (track.groove.kick.includes(barStep)) this._playDrum('kick', now, track.genre);
-          if (track.groove.snare.includes(barStep)) this._playDrum('snare', now, track.genre);
-          if (track.groove.hat.includes(barStep)) this._playDrum('hat', now, track.genre);
+        // 1. Drums (8 distinct grooves)
+        if (barNumber > 0) {
+          if (track.groove.kick.includes(barStep)) this._playDrum('kick', now, isHeavy);
+          if (track.groove.snare.includes(barStep)) this._playDrum('snare', now, isHeavy);
+          if (track.groove.hat.includes(barStep)) this._playDrum('hat', now, isHeavy);
         }
 
-        // 2. Bassline (Follows the song's unique chord progression)
-        if (barStep === 0 || barStep === 8 || (track.genre === 'Synthwave' && barStep % 2 === 0)) {
-          const bassMidi = track.rootMidi - 12 + chordInterval;
-          const bassLen = track.genre === 'Synthwave' ? sixteenthTime * 1.5 : sixteenthTime * 5;
-          this._playTone(this._midiToFreq(bassMidi), track.bassWave, now, bassLen, 0.28, 550);
+        // 2. Bassline (3 distinct bass styles)
+        const bassMidi = track.rootMidi - 12 + chordInterval;
+        if (track.bassPattern === 0 && barStep === 0) {
+          this._playInstrument('warmpad', this._midiToFreq(bassMidi), now, sixteenthTime * 12, 0.3);
+        } else if (track.bassPattern === 1 && (barStep === 0 || barStep === 6 || barStep === 8)) {
+          const octave = barStep === 6 ? 12 : 0;
+          this._playInstrument('pluck', this._midiToFreq(bassMidi + octave), now, sixteenthTime * 2, 0.28);
+        } else if (track.bassPattern === 2 && barStep % 2 === 0) {
+          this._playInstrument('sawlead', this._midiToFreq(bassMidi), now, sixteenthTime * 1.2, 0.22);
         }
 
-        // 3. Background Harmony Pad (Plays on beat 1 of each bar)
-        if (barStep === 0) {
-          const thirdInterval = track.scale[(chordDegree + 2) % track.scale.length];
-          const padMidi = track.rootMidi + thirdInterval;
-          this._playTone(this._midiToFreq(padMidi), track.padWave, now, sixteenthTime * 14, 0.08, 900);
+        // 3. Arpeggiator
+        if (track.arpEnabled && barStep % 2 === 0 && barNumber >= 2) {
+          const arpIdx = (chordDegree + (barStep / 2)) % track.scale.length;
+          const arpMidi = track.rootMidi + 12 + track.scale[arpIdx];
+          this._playInstrument('pluck', this._midiToFreq(arpMidi), now, sixteenthTime, 0.08);
         }
 
-        // 4. Optional Arpeggiator Layer (Gives half the songs a distinct rhythmic shimmer)
-        if (track.hasArp && barStep % 2 === 0 && barNumber >= 2) {
-          const arpDegree = (chordDegree + (barStep / 2)) % track.scale.length;
-          const arpMidi = track.rootMidi + 12 + track.scale[arpDegree];
-          this._playTone(this._midiToFreq(arpMidi), 'triangle', now, sixteenthTime * 1.1, 0.07, track.filterCutoff);
-        }
-
-        // 5. Catchy Composed Hook (Uses Hook A for Verse, Hook B + higher octave for Chorus)
+        // 4. Main Lead Melody (Uses song's unique instrument voice)
         const activeHook = section === 0 ? track.hookA : track.hookB;
-        const noteScaleIdx = activeHook[barStep];
-
-        if (noteScaleIdx !== null) {
+        const noteIdx = activeHook[barStep];
+        if (noteIdx !== null) {
           const octaveBoost = section === 1 ? 12 : 0;
-          const melodyMidi = track.rootMidi + track.scale[noteScaleIdx] + octaveBoost;
-          const noteDur = track.genre === 'Ambient'
-            ? sixteenthTime * 10
-            : (track.staccato ? sixteenthTime * 1.3 : sixteenthTime * 3.2);
-
-          this._playTone(
-            this._midiToFreq(melodyMidi),
-            track.leadWave,
-            now,
-            noteDur,
-            0.17,
-            track.filterCutoff
-          );
+          const leadMidi = track.rootMidi + track.scale[noteIdx] + octaveBoost;
+          this._playInstrument(track.instrument, this._midiToFreq(leadMidi), now, sixteenthTime * 2.5, 0.2);
         }
 
         this.step++;
@@ -387,6 +508,7 @@
     }
 
     next() {
+      if (this.radioMode) return this.playRadioTrack();
       return this.play(this.getNextTrack().id);
     }
 
@@ -400,14 +522,6 @@
       this.isPlaying = false;
       if (this.timer) clearInterval(this.timer);
       this.timer = null;
-    }
-
-    getProgress() {
-      if (!this.isPlaying || !this.currentTrack) return { current: 0, total: 0 };
-      return {
-        current: Math.min(this.currentTrack.duration, Math.floor(this.ctx.currentTime - this.startTime)),
-        total: this.currentTrack.duration
-      };
     }
   }
 
