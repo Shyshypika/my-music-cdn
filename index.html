@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>300-Track Dynamic Radio CDN (v4.0)</title>
+</head>
+<body style="font-family: sans-serif; padding: 2rem; max-width: 600px; line-height: 1.5;">
+
+  <h2>📻 24-Hour Dynamic Radio</h2>
+  <div style="background: #f4f4f4; padding: 1rem; border-radius: 8px; margin-bottom: 1.25rem;">
+    <div id="clockDisplay" style="font-size: 1.35rem; font-weight: bold;">🕒 08:00 — Morning (LIGHT Vibe)</div>
+    <small>Clock speed: 1 in-game minute = 3.5 real seconds</small>
+
+    <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+      <button id="radioStartBtn" style="padding: 8px 14px; cursor: pointer; font-weight: bold;">▶ Start Radio</button>
+      <button id="morningBtn" style="padding: 8px 10px; cursor: pointer;">🌅 08:00 (Light)</button>
+      <button id="afternoonBtn" style="padding: 8px 10px; cursor: pointer;">☀️ 14:00 (Heavy)</button>
+      <button id="nightBtn" style="padding: 8px 10px; cursor: pointer;">🌙 22:00 (Calm)</button>
+    </div>
+  </div>
+
+  <h3>🎵 Track Controls (300 Songs Total)</h3>
+  <p id="trackInfo">Loading library...</p>
+
+  <div style="display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap;">
+    <button id="prevBtn" style="padding: 8px 12px; cursor: pointer;">⏮ Prev</button>
+    <button id="playBtn" style="padding: 8px 14px; cursor: pointer; font-weight: bold;">▶ Play This Track</button>
+    <button id="nextBtn" style="padding: 8px 14px; cursor: pointer; font-weight: bold;">⏭ Next Track</button>
+    <button id="stopBtn" style="padding: 8px 12px; cursor: pointer;">⏹ Stop</button>
+  </div>
+
+  <div style="margin-bottom: 8px;">
+    <label for="genreFilter"><strong>Filter by Genre (60 songs each):</strong></label>
+    <select id="genreFilter" style="padding: 6px; margin-left: 6px;">
+      <option value="All">All Genres (300 tracks)</option>
+    </select>
+  </div>
+
+  <select id="trackSelect" style="padding: 8px; width: 100%;"></select>
+
+  <!-- Updated commit-pinned jsDelivr CDN link (v4.0) -->
+  <script src="https://cdn.jsdelivr.net/gh/Shyshypika/my-music-cdn@3fb3241/Main.js"></script>
+
+  <script>
+    const clockDisplay = document.getElementById('clockDisplay');
+    const trackInfo = document.getElementById('trackInfo');
+    const genreFilter = document.getElementById('genreFilter');
+    const trackSelect = document.getElementById('trackSelect');
+
+    function renderClock(status) {
+      clockDisplay.textContent = `🕒 ${status.formatted} — ${status.period} (${status.vibe.toUpperCase()} Vibe)`;
+    }
+
+    function renderTrack(track, isPlaying = true) {
+      const optionExists = Array.from(trackSelect.options).some(opt => Number(opt.value) === track.id);
+      if (!optionExists) {
+        genreFilter.value = 'All';
+        populateTracks('All');
+      }
+      trackSelect.value = track.id;
+
+      trackInfo.innerHTML = `
+        <strong>${isPlaying ? '🔊 Now Playing' : '⏸ Selected'}:</strong> #${track.id} "${track.title}"<br>
+        <strong>Genre:</strong> ${track.genre} (${track.mood}) | <strong>Tempo:</strong> ${track.bpm} BPM | <strong>Instrument:</strong> ${track.instrument} | <strong>Groove:</strong> ${track.groove.name}
+      `;
+    }
+
+    function populateTracks(genre = 'All') {
+      trackSelect.innerHTML = '';
+      const list = genre === 'All' ? MyMusicCDN.getTracks() : MyMusicCDN.getTracks(genre);
+      list.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = `#${t.id} - ${t.title} [${t.genre} | ${t.bpm} BPM | ${t.instrument}] (${t.duration}s)`;
+        trackSelect.appendChild(opt);
+      });
+    }
+
+    if (typeof MyMusicCDN === 'undefined') {
+      trackInfo.textContent = '❌ Error: MyMusicCDN failed to load from jsDelivr.';
+    } else {
+      MyMusicCDN.getGenres().forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g;
+        opt.textContent = `${g} (60 songs)`;
+        genreFilter.appendChild(opt);
+      });
+      populateTracks();
+      renderTrack(MyMusicCDN.getCurrentTrack(), false);
+
+      MyMusicCDN.onClockTick = renderClock;
+      MyMusicCDN.onTrackChange = (track) => renderTrack(track, true);
+
+      document.getElementById('radioStartBtn').onclick = () => {
+        const track = MyMusicCDN.startRadio();
+        renderTrack(track, true);
+        renderClock(MyMusicCDN.getClockStatus());
+      };
+      document.getElementById('morningBtn').onclick = () => MyMusicCDN.setClockTime(8, 0);
+      document.getElementById('afternoonBtn').onclick = () => MyMusicCDN.setClockTime(14, 0);
+      document.getElementById('nightBtn').onclick = () => MyMusicCDN.setClockTime(22, 0);
+
+      document.getElementById('playBtn').onclick = () => renderTrack(MyMusicCDN.play(), true);
+      document.getElementById('nextBtn').onclick = () => renderTrack(MyMusicCDN.next(), true);
+      document.getElementById('prevBtn').onclick = () => renderTrack(MyMusicCDN.prev(), true);
+      document.getElementById('stopBtn').onclick = () => {
+        MyMusicCDN.stopRadio();
+        renderTrack(MyMusicCDN.getCurrentTrack(), false);
+      };
+
+      genreFilter.onchange = (e) => {
+        populateTracks(e.target.value);
+        if (trackSelect.options.length > 0) {
+          const firstId = Number(trackSelect.options[0].value);
+          MyMusicCDN.selectTrack(firstId, true);
+        }
+      };
+
+      trackSelect.onchange = (e) => {
+        MyMusicCDN.selectTrack(Number(e.target.value), true);
+      };
+    }
+  </script>
+</body>
+</html>
