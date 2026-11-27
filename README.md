@@ -16,8 +16,8 @@ A zero-dependency Web Audio API synthesizer and 24-hour dynamic radio engine del
 ## 🚀 Quick Start
 
 Include the script in your HTML via **jsDelivr** (note: browsers require a user interaction such as a button click before starting Web Audio):
-
 ```html
+
 <!-- Latest main branch -->
 <script src="[https://cdn.jsdelivr.net/gh/Shyshypika/my-music-cdn@main/Main.js](https://cdn.jsdelivr.net/gh/Shyshypika/my-music-cdn@main/Main.js)"></script>
 
@@ -35,7 +35,11 @@ MyMusicCDN.onClockTick = (status) => {
   console.log(`Clock: ${status.formatted} | ${status.period} (${status.vibe})`);
 };
 
-## 💻 Full ExampleHTML<!DOCTYPE html>
+```
+ ## 💻 Full ExampleHTML
+
+```html
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -70,3 +74,4 @@ MyMusicCDN.onClockTick = (status) => {
   </script>
 </body>
 </html>
+```
